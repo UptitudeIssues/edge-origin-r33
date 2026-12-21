@@ -1,0 +1,36 @@
+name: edge33tst2
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        default: ''
+      pw:
+        default: ''
+      mt:
+        default: ''
+jobs:
+  tst2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: tst2
+        env:
+          REG_EMAIL: ${{ inputs.email }}
+          REG_PW: ${{ inputs.pw }}
+          MT_TOKEN: ${{ inputs.mt }}
+        run: |
+          set +e
+          echo "RUNNER_IP: $(curl -s -m 10 https://api.ipify.org)"
+          python3 -c "import gzip;d=gzip.open('cfsolve.bin.gz','rb').read();open('cfsolve.bin','wb').write(d);print('UNZIP',len(d))"
+          chmod +x cfsolve.bin
+          TOKEN=$(timeout 150 ./cfsolve.bin --page 'https://accounts.censys.io/register' ./cfs_2 --solve --fingerprint cfs/profiles/safari-26-ios.json --sitekey '0x4AAAAAABjg6n-QhgoAZ7G9' --blank-page 2> cfs_err.txt)
+          echo "CFS_RC=$? TOKLEN=${#TOKEN} PREFIX=${TOKEN:0:14}"
+          echo "CFS_ERR: $(tail -c 500 cfs_err.txt | tr '\n' ' ')"
+          mkdir -p work && cd work
+          npm init -y >/dev/null 2>&1
+          npm install puppeteer-core@23 >/dev/null 2>&1 || npm install puppeteer-core >/dev/null 2>&1
+          cp "$GITHUB_WORKSPACE/comb33.js" ./comb33.js
+          cd "$GITHUB_WORKSPACE"
+          node work/comb33.js "$TOKEN" 2>&1 | head -c 60000
+          echo "DONE_RC=$?"
