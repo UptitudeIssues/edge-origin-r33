@@ -1,0 +1,35 @@
+name: edge33reg
+on:
+  workflow_dispatch:
+    inputs:
+      headful:
+        description: 1 for headful xvfb
+        default: '0'
+      email:
+        description: email
+        default: ''
+      pw:
+        description: pw
+        default: ''
+      mt:
+        description: mailtm token
+        default: ''
+jobs:
+  signup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: signup
+        env:
+          HEADFUL: ${{ inputs.headful }}
+          REG_EMAIL: ${{ inputs.email }}
+          REG_PW: ${{ inputs.pw }}
+          MT_TOKEN: ${{ inputs.mt }}
+        run: |
+          echo "RUNNER_IP: $(curl -s -m 10 https://api.ipify.org)"
+          mkdir -p work && cd work
+          npm init -y >/dev/null 2>&1
+          npm install puppeteer-core@23 >/dev/null 2>&1 || npm install puppeteer-core >/dev/null 2>&1
+          cp "$GITHUB_WORKSPACE/reg33.js" ./run33.js
+          if [ "$HEADFUL" = "1" ]; then xvfb-run -a -s "-screen 0 1366x900x24" node run33.js 2>&1 | head -c 120000; else node run33.js 2>&1 | head -c 120000; fi
