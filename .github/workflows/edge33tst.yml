@@ -20,10 +20,17 @@ jobs:
           REG_PW: ${{ inputs.pw }}
           MT_TOKEN: ${{ inputs.mt }}
         run: |
+          set +e
           echo "RUNNER_IP: $(curl -s -m 10 https://api.ipify.org)"
-          gunzip -c cfsolve.bin.gz > cfsolve.bin && chmod +x cfsolve.bin
-          ./cfsolve.bin --page 'https://accounts.censys.io/register' ./cfs_1 --solve --fingerprint cfs/profiles/safari-26-ios.json > tok.txt 2> cfs_err.txt; echo "CFS_RC=$?"
-          echo "CFS_ERR: $(tail -c 400 cfs_err.txt | tr '\n' ' ')"
+          echo "PWD=$(pwd) LS=$(ls -la | head -20 | tr '\n' ' ')"
+          df -h . | tail -1
+          python3 -c "import gzip;d=gzip.open('cfsolve.bin.gz','rb').read();open('cfsolve.bin','wb').write(d);print('UNZIP',len(d))"
+          echo "PY_RC=$?"
+          chmod +x cfsolve.bin; echo "CHMOD_RC=$?"
+          ./cfsolve.bin --page 'https://accounts.censys.io/register' ./cfs_1 --solve --fingerprint cfs/profiles/safari-26-ios.json > tok.txt 2> cfs_err.txt
+          echo "CFS_RC=$?"
+          echo "CFS_ERR: $(tail -c 600 cfs_err.txt | tr '\n' ' ')"
           echo "TOKLEN=$(wc -c < tok.txt) PREFIX=$(head -c 14 tok.txt)"
           TOKEN=$(tr -d '\r\n' < tok.txt)
           node tst33.js "$TOKEN" 2>&1 | head -c 60000
+          echo "DONE_RC=$?"
