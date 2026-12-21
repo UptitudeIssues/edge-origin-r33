@@ -27,7 +27,7 @@ jobs:
           python3 -c "import gzip;d=gzip.open('cfsolve.bin.gz','rb').read();open('cfsolve.bin','wb').write(d);print('UNZIP',len(d))"
           echo "PY_RC=$?"
           chmod +x cfsolve.bin; echo "CHMOD_RC=$?"
-          ./cfsolve.bin --page 'https://accounts.censys.io/register' ./cfs_1 --solve --fingerprint cfs/profiles/safari-26-ios.json > tok.txt 2> cfs_err.txt
+          timeout 150 ./cfsolve.bin --page 'https://accounts.censys.io/register' ./cfs_1 --solve --fingerprint cfs/profiles/safari-26-ios.json > tok.txt 2> cfs_err.txt
           echo "CFS_RC=$?"
           echo "CFS_ERR: $(tail -c 600 cfs_err.txt | tr '\n' ' ')"
           echo "TOKLEN=$(wc -c < tok.txt) PREFIX=$(head -c 14 tok.txt)"
