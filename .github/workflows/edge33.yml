@@ -19,5 +19,5 @@ jobs:
           mkdir -p work && cd work
           npm init -y >/dev/null 2>&1
           npm install puppeteer-core@23 turbo-stream@2 >/dev/null 2>&1 || npm install puppeteer-core turbo-stream >/dev/null 2>&1
-          if [ "$MODE" = "pv" ]; then cp "$GITHUB_WORKSPACE/pv33.js" ./run33.js; elif [ "$MODE" = "q" ]; then cp "$GITHUB_WORKSPACE/q33.js" ./run33.js; elif [ "$MODE" = "eq" ]; then cp "$GITHUB_WORKSPACE/eq33.js" ./run33.js; else cp "$GITHUB_WORKSPACE/ui33.js" ./run33.js; fi
+          if [ "$MODE" = "pv" ]; then cp "$GITHUB_WORKSPACE/pv33.js" ./run33.js; elif [ "$MODE" = "q" ]; then cp "$GITHUB_WORKSPACE/q33.js" ./run33.js; elif [ "$MODE" = "eq" ]; then cp "$GITHUB_WORKSPACE/eq33.js" ./run33.js; elif [ "$MODE" = "cal2" ]; then cp "$GITHUB_WORKSPACE/cal2.js" ./run33.js; else cp "$GITHUB_WORKSPACE/ui33.js" ./run33.js; fi
           node run33.js 2>&1 | head -c 120000
