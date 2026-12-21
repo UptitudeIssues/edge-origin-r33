@@ -27,7 +27,7 @@ function findResults(dec){ let r=null; const st=[dec]; while(st.length){const o=
   const r1=await runQ('host.ip: "104.20.21.86"');
   let fp='';
   if (r1 && r1.hits && r1.hits.length) {
-    const h=r1.hits[0]; const host=h.host||h;
+    const h=r1.hits[0]; const host=(h.host&&h.host.host)?h.host.host:(h.host||h);
     const svcs=host.services||[];
     console.log('HOST_KEYS '+Object.keys(host).join(',')+' NSVC '+svcs.length);
     const s443=svcs.filter(s=>String(s.port)==='443');
