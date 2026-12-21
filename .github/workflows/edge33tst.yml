@@ -1,0 +1,29 @@
+name: edge33tst
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        default: ''
+      pw:
+        default: ''
+      mt:
+        default: ''
+jobs:
+  tst:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: tst
+        env:
+          REG_EMAIL: ${{ inputs.email }}
+          REG_PW: ${{ inputs.pw }}
+          MT_TOKEN: ${{ inputs.mt }}
+        run: |
+          echo "RUNNER_IP: $(curl -s -m 10 https://api.ipify.org)"
+          gunzip -c cfsolve.bin.gz > cfsolve.bin && chmod +x cfsolve.bin
+          ./cfsolve.bin --page 'https://accounts.censys.io/register' ./cfs_1 --solve --fingerprint cfs/profiles/safari-26-ios.json > tok.txt 2> cfs_err.txt; echo "CFS_RC=$?"
+          echo "CFS_ERR: $(tail -c 400 cfs_err.txt | tr '\n' ' ')"
+          echo "TOKLEN=$(wc -c < tok.txt) PREFIX=$(head -c 14 tok.txt)"
+          TOKEN=$(tr -d '\r\n' < tok.txt)
+          node tst33.js "$TOKEN" 2>&1 | head -c 60000
