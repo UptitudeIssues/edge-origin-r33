@@ -1,0 +1,22 @@
+name: edge33
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: ui or q
+        default: ui
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: probe
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          echo "RUNNER_IP: $(curl -s -m 10 https://api.ipify.org)"
+          mkdir -p work && cd work
+          npm init -y >/dev/null 2>&1
+          npm install puppeteer-core@23 turbo-stream@2 >/dev/null 2>&1 || npm install puppeteer-core turbo-stream >/dev/null 2>&1
+          cp "$GITHUB_WORKSPACE/ui33.js" ./ui33.js
+          node ui33.js 2>&1 | head -c 120000
