@@ -35,10 +35,10 @@ async function mtMessage(id) {
   if (!ok) { console.log('TEXT '+await page.evaluate(()=>document.body.innerText.slice(0,800)).catch(()=>'')); await browser.close(); return; }
   // wait turnstile token
   let tok='';
-  for (let i=0;i<70;i++){
-    tok = await page.evaluate(()=>{ const e=document.querySelector('input[name="cf-turnstile-response"],textarea[name="cf-turnstile-response"]'); return e? e.value:''; }).catch(()=>'');
+  for (let i=0;i<100;i++){
+    tok = await page.evaluate(()=>{ let v=''; const e=document.querySelector('input[name="cf-turnstile-response"],textarea[name="cf-turnstile-response"]'); if(e) v=e.value||''; if(!v && window.turnstile && window.turnstile.getResponse){ try{ v=window.turnstile.getResponse()||''; }catch(x){} } return v; }).catch(()=>'');
     if (tok) break;
-    if (i===20) { // try clicking turnstile iframe checkbox
+    if (i%12===10) { // try clicking turnstile iframe checkbox
       await page.evaluate(()=>{ const f=[...document.querySelectorAll('iframe')].find(x=>/challenges\.cloudflare\.com/.test(x.src||'')); if(f){ const r=f.getBoundingClientRect(); f.scrollIntoView(); window.__tsd={x:r.left,y:r.top,w:r.width,h:r.height}; } }).catch(()=>{});
       const td = await page.evaluate(()=>window.__tsd||null).catch(()=>null);
       if (td) { await page.mouse.click(td.x+30, td.y+Math.min(30, td.h/2)).catch(()=>{}); console.log('TS_IFRAME_CLICK '+JSON.stringify(td)); }
