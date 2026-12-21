@@ -24,5 +24,5 @@ jobs:
           mkdir -p work && cd work
           npm init -y >/dev/null 2>&1
           npm install puppeteer-core@23 >/dev/null 2>&1 || npm install puppeteer-core >/dev/null 2>&1
-          cp "$GITHUB_WORKSPACE/reg4.js" ./run33.js
-          node run33.js 2>&1 | head -c 60000
+          cp "$GITHUB_WORKSPACE/reg5.js" ./run33.js
+          xvfb-run -a -s "-screen 0 1366x900x24" node run33.js 2>&1 | head -c 60000
